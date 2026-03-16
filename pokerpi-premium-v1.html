@@ -1,0 +1,1359 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PokerPi - Powered by Pi Network</title>
+<style>
+/* ================================================================
+   RESET & ROOT VARIABLES
+   ================================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --orange:       #FF7A00;
+  --orange-light: #FFA040;
+  --orange-dark:  #CC5500;
+  --orange-glow:  rgba(255,122,0,0.45);
+  --navy:         #060E1A;
+  --navy2:        #0A1828;
+  --navy3:        #0D2040;
+  --navy4:        #122444;
+  --felt-dark:    #0A3D1F;
+  --felt-mid:     #0E5028;
+  --felt-light:   #12652F;
+  --felt-bright:  #157535;
+  --wood-dark:    #3B1E06;
+  --wood-mid:     #6B3A10;
+  --wood-light:   #A0622A;
+  --gold:         #FFD700;
+  --gold-dim:     #C8A820;
+  --red-suit:     #C41E3A;
+  --text:         #EEF2F7;
+  --text-dim:     #7A9BB5;
+  --text-muted:   #3A5570;
+  --radius-card:  13px;
+  --shadow-card:  3px 5px 14px rgba(0,0,0,0.55);
+}
+
+/* ================================================================
+   BODY & PAGE LAYOUT
+   ================================================================ */
+html, body {
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at 50% 30%, #0D2040 0%, #060E1A 70%);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+#page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding-bottom: 16px;
+}
+
+/* ================================================================
+   HEADER
+   ================================================================ */
+#header {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(10,20,40,0.98) 0%, rgba(6,14,26,0.92) 100%);
+  border-bottom: 1.5px solid rgba(255,122,0,0.35);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.6);
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 300;
+  backdrop-filter: blur(8px);
+}
+
+#logo-wrap {
+  display: flex; align-items: center; gap: 10px;
+}
+
+#pi-badge {
+  width: 44px; height: 44px;
+  background: radial-gradient(circle at 38% 35%, #FF9A33, #CC5500);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 900; color: white;
+  box-shadow: 0 0 16px rgba(255,122,0,0.6), 0 0 32px rgba(255,122,0,0.2), inset 0 1px 2px rgba(255,255,255,0.25);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  flex-shrink: 0;
+}
+
+#logo-titles { line-height: 1.2; }
+#logo-titles h1 { font-size: 1.2rem; font-weight: 800; color: var(--orange); letter-spacing: 0.5px; }
+#logo-titles p  { font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+
+#chip-row { display: flex; gap: 10px; }
+
+.hdr-chip {
+  background: linear-gradient(135deg, rgba(12,24,48,0.9), rgba(18,36,68,0.9));
+  border: 1px solid rgba(255,122,0,0.3);
+  border-radius: 22px;
+  padding: 4px 12px 5px;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 72px;
+}
+.hdr-chip .lbl { font-size: 0.55rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; }
+.hdr-chip .val { font-size: 0.88rem; font-weight: 800; color: var(--orange); letter-spacing: 0.5px; }
+
+/* ================================================================
+   TABLE CONTAINER
+   ================================================================ */
+#table-wrap {
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 10px 4px;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0;
+}
+
+/* ================================================================
+   OVAL POKER TABLE
+   ================================================================ */
+#table {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1.9 / 1;
+  border-radius: 50% / 50%;
+  position: relative;
+  /* Layered felt gradients for realism */
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse at 30% 70%, rgba(0,0,0,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, rgba(0,0,0,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, var(--felt-bright) 0%, var(--felt-mid) 40%, var(--felt-dark) 100%);
+  /* Wooden border */
+  border: 8px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    0 0 0 8px var(--wood-mid),
+    0 0 0 14px var(--wood-dark),
+    0 0 0 16px rgba(180,100,30,0.2),
+    0 12px 50px rgba(0,0,0,0.8),
+    0 4px 20px rgba(0,0,0,0.5),
+    inset 0 0 60px rgba(0,0,0,0.3),
+    inset 0 0 20px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6% 12% 6%;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+/* Table inner shine ring */
+#table::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50% / 50%;
+  border: 1.5px solid rgba(255,255,255,0.06);
+  pointer-events: none;
+}
+
+/* Table felt texture dots (CSS noise simulation) */
+#table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50% / 50%;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.015) 1px, transparent 1px),
+    radial-gradient(circle, rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 18px 18px, 9px 9px;
+  background-position: 0 0, 4.5px 4.5px;
+  pointer-events: none;
+}
+
+/* ================================================================
+   PLAYER ZONES (BOT TOP / PLAYER BOTTOM)
+   ================================================================ */
+.player-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+/* ================================================================
+   AVATAR
+   ================================================================ */
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--navy3);
+  border: 2px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+
+.avatar.active {
+  border-color: var(--orange);
+  box-shadow: 0 0 10px var(--orange-glow), 0 0 20px var(--orange-glow);
+  animation: avatarPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+  0%,100% { box-shadow: 0 0 8px var(--orange-glow); }
+  50%      { box-shadow: 0 0 18px var(--orange-glow), 0 0 30px rgba(255,122,0,0.25); }
+}
+
+.player-info-row {
+  display: flex; align-items: center; gap: 7px;
+}
+
+.player-name-tag {
+  background: rgba(6,14,26,0.75);
+  border: 1px solid rgba(255,122,0,0.2);
+  border-radius: 14px;
+  padding: 2px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+}
+
+/* Floating bet chip near player */
+.bet-float {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  background: radial-gradient(circle at 40% 35%, var(--orange-light), var(--orange-dark));
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; font-weight: 800; color: white;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.25), 0 0 8px rgba(255,122,0,0.4);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  z-index: 20;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.bet-float.show { opacity: 1; }
+
+#bot-bet-float  { top: calc(100% + 4px); }
+#player-bet-float { bottom: calc(100% + 4px); }
+
+/* ================================================================
+   HAND (CARD ROW)
+   ================================================================ */
+.hand {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+/* ================================================================
+   COMMUNITY AREA (CENTER)
+   ================================================================ */
+#community-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  z-index: 10;
+  position: relative;
+}
+
+#pot-bubble {
+  background: radial-gradient(circle at 40% 35%, rgba(255,200,50,0.18), rgba(200,100,0,0.1));
+  border: 1.5px solid rgba(255,200,0,0.3);
+  border-radius: 20px;
+  padding: 3px 14px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(255,200,0,0.6);
+  box-shadow: 0 0 12px rgba(255,180,0,0.15);
+  transition: all 0.4s;
+}
+
+#pot-bubble.glow {
+  box-shadow: 0 0 20px rgba(255,200,0,0.4), 0 0 40px rgba(255,200,0,0.15);
+  border-color: rgba(255,200,0,0.6);
+}
+
+#stage-badge {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: -2px;
+}
+
+#community-cards {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* ================================================================
+   CARDS — PREMIUM STYLE
+   ================================================================ */
+.card {
+  width: 52px; height: 74px;
+  border-radius: var(--radius-card);
+  position: relative;
+  flex-shrink: 0;
+  transform-style: preserve-3d;
+  perspective: 600px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Card face (front) */
+.card-inner {
+  width: 100%; height: 100%;
+  border-radius: var(--radius-card);
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-front {
+  background:
+    radial-gradient(ellipse at 35% 25%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.1) 40%, transparent 65%),
+    linear-gradient(160deg, #FAFAFA 0%, #F0F0F0 60%, #E8E8E8 100%);
+  border: 1px solid rgba(180,180,180,0.5);
+  display: flex; flex-direction: column;
+  padding: 3px 4px;
+  overflow: hidden;
+}
+
+.card-front::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 100%);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  pointer-events: none;
+}
+
+.card-corner-top {
+  display: flex; flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.card-corner-bot {
+  display: flex; flex-direction: column;
+  align-items: flex-end;
+  margin-top: auto;
+  transform: rotate(180deg);
+}
+
+.card-rank {
+  font-size: 0.82rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.card-suit-small {
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.card-suit-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.7rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
+}
+
+.card.red  .card-rank,
+.card.red  .card-suit-small,
+.card.red  .card-suit-center { color: var(--red-suit); }
+
+.card.black .card-rank,
+.card.black .card-suit-small,
+.card.black .card-suit-center { color: #111; }
+
+/* Card back */
+.card-back {
+  background:
+    radial-gradient(ellipse at 40% 35%, rgba(255,255,255,0.07) 0%, transparent 55%),
+    linear-gradient(145deg, #0A1828, #0D2540);
+  border: 2px solid rgba(255,122,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  color: var(--orange);
+  text-shadow: 0 0 14px var(--orange-glow), 0 0 28px rgba(255,122,0,0.3);
+  overflow: hidden;
+}
+
+.card-back::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: calc(var(--radius-card) - 3px);
+  border: 1px solid rgba(255,122,0,0.2);
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 5px,
+    rgba(255,122,0,0.04) 5px,
+    rgba(255,122,0,0.04) 6px
+  );
+}
+
+/* Placeholder card */
+.card-placeholder {
+  width: 52px; height: 74px;
+  border-radius: var(--radius-card);
+  background: rgba(0,0,0,0.18);
+  border: 1.5px dashed rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+
+/* Highlight winning cards */
+.card.win-highlight .card-front {
+  box-shadow: 0 0 14px 3px var(--gold), 0 0 28px rgba(255,215,0,0.4) !important;
+  border-color: var(--gold) !important;
+}
+
+/* ================================================================
+   CARD DEAL ANIMATION
+   ================================================================ */
+@keyframes dealFromCenter {
+  from { opacity:0; transform: scale(0.4) rotate(var(--deal-rot, -8deg)) translate(var(--deal-tx,0), var(--deal-ty,0)); }
+  to   { opacity:1; transform: scale(1)   rotate(0deg) translate(0,0); }
+}
+
+.card.deal-anim {
+  animation: dealFromCenter 0.35s cubic-bezier(0.34,1.3,0.64,1) forwards;
+}
+
+/* ================================================================
+   CARD FLIP ANIMATION
+   ================================================================ */
+@keyframes cardFlip {
+  0%   { transform: rotateY(0deg); }
+  50%  { transform: rotateY(90deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+.card.flip-anim { animation: cardFlip 0.5s ease forwards; }
+
+/* ================================================================
+   CONTROLS PANEL
+   ================================================================ */
+#controls-panel {
+  width: 100%;
+  max-width: 640px;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Status bar */
+#status-bar {
+  background: linear-gradient(135deg, rgba(10,20,40,0.9), rgba(13,32,64,0.9));
+  border: 1px solid rgba(255,122,0,0.2);
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  text-align: center;
+  min-height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1.5;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+/* Action buttons grid */
+#action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn {
+  border: none; cursor: pointer;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 13px 10px;
+  transition: all 0.15s;
+  touch-action: manipulation;
+  letter-spacing: 0.4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  border-radius: 10px 10px 0 0;
+  pointer-events: none;
+}
+
+.btn:active:not(:disabled) { transform: scale(0.95); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+#btn-check {
+  background: linear-gradient(145deg, #1B3D5C, #142F4A);
+  color: #88BBEE;
+  border: 1px solid rgba(80,140,200,0.25);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.05);
+}
+#btn-check:hover:not(:disabled) { background: linear-gradient(145deg, #225070, #1A3C60); }
+
+#btn-call {
+  background: linear-gradient(145deg, #1A4030, #102A20);
+  color: #7AEEA0;
+  border: 1px solid rgba(50,160,80,0.25);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.05);
+}
+#btn-call:hover:not(:disabled) { background: linear-gradient(145deg, #215040, #18382A); }
+
+#btn-raise {
+  background: linear-gradient(145deg, var(--orange), var(--orange-dark));
+  color: white;
+  border: 1px solid rgba(255,180,60,0.3);
+  box-shadow: 0 3px 14px rgba(255,122,0,0.3), inset 0 1px rgba(255,255,255,0.15);
+}
+#btn-raise:hover:not(:disabled) { background: linear-gradient(145deg, var(--orange-light), var(--orange)); box-shadow: 0 4px 18px rgba(255,122,0,0.5); }
+
+#btn-fold {
+  background: linear-gradient(145deg, #3A1C1C, #261010);
+  color: #EE7777;
+  border: 1px solid rgba(180,60,60,0.25);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 1px rgba(255,255,255,0.05);
+}
+#btn-fold:hover:not(:disabled) { background: linear-gradient(145deg, #4A2020, #301515); }
+
+#btn-new-hand {
+  background: linear-gradient(145deg, var(--orange), var(--orange-dark));
+  color: white;
+  padding: 14px;
+  width: 100%;
+  font-size: 0.97rem;
+  border: 1px solid rgba(255,180,60,0.4);
+  box-shadow: 0 4px 18px rgba(255,122,0,0.35), inset 0 1px rgba(255,255,255,0.15);
+  letter-spacing: 0.8px;
+}
+#btn-new-hand:hover:not(:disabled) { background: linear-gradient(145deg, var(--orange-light), var(--orange)); box-shadow: 0 5px 24px rgba(255,122,0,0.55); }
+
+/* ================================================================
+   WINNER OVERLAY
+   ================================================================ */
+#winner-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.82);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: bgFadeIn 0.3s ease;
+}
+#winner-overlay.show { display: flex; }
+
+@keyframes bgFadeIn { from { opacity:0; } to { opacity:1; } }
+
+#winner-modal {
+  background: linear-gradient(160deg, #0D2040 0%, #0A1828 60%, #060E1A 100%);
+  border: 1.5px solid rgba(255,122,0,0.45);
+  border-radius: 22px;
+  padding: 28px 24px;
+  text-align: center;
+  width: 88%; max-width: 320px;
+  box-shadow: 0 0 50px rgba(255,122,0,0.25), 0 20px 60px rgba(0,0,0,0.7);
+  animation: modalPop 0.4s cubic-bezier(0.34,1.4,0.64,1) forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+#winner-modal::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: -20%;
+  width: 140%; height: 60%;
+  background: radial-gradient(ellipse, rgba(255,122,0,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.5) translateY(30px); opacity:0; }
+  to   { transform: scale(1)   translateY(0);    opacity:1; }
+}
+
+#w-trophy { font-size: 3.2rem; display: block; margin-bottom: 8px; animation: trophyBounce 0.8s 0.2s both; }
+@keyframes trophyBounce {
+  0%   { transform: scale(0) rotate(-15deg); }
+  60%  { transform: scale(1.2) rotate(5deg); }
+  80%  { transform: scale(0.95) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+#w-title { font-size: 1.7rem; font-weight: 900; color: var(--gold); margin-bottom: 4px; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+#w-hand  { font-size: 0.95rem; color: var(--orange-light); font-weight: 700; margin-bottom: 10px; letter-spacing: 0.5px; }
+#w-desc  { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 14px; line-height: 1.5; }
+
+#w-pi-reward {
+  display: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255,180,0,0.15), rgba(255,122,0,0.07));
+  border: 1.5px solid rgba(255,180,0,0.4);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--orange-light);
+  text-shadow: 0 0 12px rgba(255,150,0,0.6);
+  animation: piFloat 2s ease-in-out infinite;
+}
+#w-pi-reward.show { display: block; }
+
+@keyframes piFloat {
+  0%,100% { transform: translateY(0);   box-shadow: 0 0 14px rgba(255,150,0,0.2); }
+  50%      { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(255,150,0,0.35); }
+}
+
+#btn-next-hand {
+  background: linear-gradient(145deg, var(--orange), var(--orange-dark));
+  color: white;
+  padding: 13px 20px;
+  width: 100%;
+  font-size: 1rem;
+  border: 1px solid rgba(255,180,60,0.3);
+  box-shadow: 0 4px 16px rgba(255,122,0,0.4);
+}
+#btn-next-hand:hover { background: linear-gradient(145deg, var(--orange-light), var(--orange)); }
+
+/* ================================================================
+   FOOTER
+   ================================================================ */
+#footer {
+  font-size: 0.6rem; color: var(--text-muted);
+  text-align: center; padding: 8px 0 4px;
+  letter-spacing: 1px; opacity: 0.7;
+}
+
+/* ================================================================
+   RESPONSIVE TWEAKS
+   ================================================================ */
+@media (max-width: 380px) {
+  .card { width: 44px; height: 64px; }
+  .card-suit-center { font-size: 1.4rem; }
+  .card-placeholder { width: 44px; height: 64px; }
+  #table { aspect-ratio: 1.7/1; }
+}
+
+@media (max-width: 320px) {
+  .card { width: 38px; height: 56px; }
+  .card-suit-center { font-size: 1.2rem; }
+  .card-rank { font-size: 0.7rem; }
+  .card-placeholder { width: 38px; height: 56px; }
+}
+</style>
+</head>
+<body>
+<div id="page">
+
+  <!-- ====== HEADER ====== -->
+  <header id="header">
+    <div id="logo-wrap">
+      <div id="pi-badge">π</div>
+      <div id="logo-titles">
+        <h1>PokerPi</h1>
+        <p>Powered by Pi Network</p>
+      </div>
+    </div>
+    <div id="chip-row">
+      <div class="hdr-chip">
+        <span class="lbl">You</span>
+        <span class="val" id="hdr-player">1000 π</span>
+      </div>
+      <div class="hdr-chip">
+        <span class="lbl">Bot</span>
+        <span class="val" id="hdr-bot">1000 π</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== TABLE WRAP ====== -->
+  <div id="table-wrap">
+
+    <!-- OVAL TABLE -->
+    <div id="table">
+
+      <!-- BOT ZONE -->
+      <div class="player-zone" id="bot-zone">
+        <div class="player-info-row">
+          <div class="avatar" id="bot-avatar">🤖</div>
+          <div class="player-name-tag">Bot</div>
+          <div class="bet-float" id="bot-bet-float"></div>
+        </div>
+        <div class="hand" id="bot-hand"></div>
+      </div>
+
+      <!-- COMMUNITY CENTER -->
+      <div id="community-area">
+        <div id="stage-badge">WAITING</div>
+        <div id="community-cards"></div>
+        <div id="pot-bubble">POT: 0 π</div>
+      </div>
+
+      <!-- PLAYER ZONE -->
+      <div class="player-zone" id="player-zone">
+        <div class="hand" id="player-hand"></div>
+        <div class="player-info-row">
+          <div class="avatar" id="player-avatar">👤</div>
+          <div class="player-name-tag">You</div>
+          <div class="bet-float" id="player-bet-float"></div>
+        </div>
+      </div>
+
+    </div><!-- /table -->
+
+    <!-- CONTROLS -->
+    <div id="controls-panel">
+      <div id="status-bar">Press <strong>New Hand</strong> to start playing!</div>
+      <div id="action-grid">
+        <button class="btn" id="btn-check"  onclick="playerAction('check')"  disabled>Check</button>
+        <button class="btn" id="btn-call"   onclick="playerAction('call')"   disabled>Call 0</button>
+        <button class="btn" id="btn-raise"  onclick="playerAction('raise')"  disabled>Raise ×2</button>
+        <button class="btn" id="btn-fold"   onclick="playerAction('fold')"   disabled>Fold</button>
+      </div>
+      <button class="btn" id="btn-new-hand" onclick="newHand()">🃏 New Hand</button>
+    </div>
+
+  </div><!-- /table-wrap -->
+
+  <div id="footer">PokerPi v2.0 — Entertainment Only · Fake Pi Chips</div>
+</div>
+
+<!-- ====== WINNER MODAL ====== -->
+<div id="winner-overlay">
+  <div id="winner-modal">
+    <span id="w-trophy">🏆</span>
+    <div id="w-title">You Win!</div>
+    <div id="w-hand"></div>
+    <div id="w-pi-reward">You earned +50 Pi! 🎉</div>
+    <div id="w-desc"></div>
+    <button class="btn" id="btn-next-hand" onclick="closeOverlay()">▶ Next Hand</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT — FULL GAME LOGIC
+     ================================================================ -->
+<script>
+/* ============================================================
+   SECTION 1: DECK & CARD DATA
+   ============================================================ */
+
+const SUITS  = ['♠','♥','♦','♣'];
+const RANKS  = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const RANK_V = {'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14};
+
+/** Build and shuffle a 52-card deck */
+function buildDeck() {
+  const d = [];
+  for (const s of SUITS)
+    for (const r of RANKS)
+      d.push({rank: r, suit: s});
+  // Fisher-Yates shuffle
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+const isRed = c => c.suit === '♥' || c.suit === '♦';
+
+/* ============================================================
+   SECTION 2: HAND EVALUATOR (5–7 cards → best 5)
+   Returns { rank:0-8, name:string, tb:number[] }
+   8=Royal Flush … 0=High Card
+   ============================================================ */
+
+function evaluate(cards) {
+  const combos = comb(cards, 5);
+  let best = null;
+  for (const c of combos) {
+    const ev = evalFive(c);
+    if (!best || cmpHands(ev, best) > 0) best = ev;
+  }
+  return best;
+}
+
+function comb(arr, k) {
+  if (k === 0) return [[]];
+  if (!arr.length) return [];
+  const [h, ...t] = arr;
+  return [
+    ...comb(t, k-1).map(c => [h,...c]),
+    ...comb(t, k)
+  ];
+}
+
+function evalFive(cards) {
+  const vals  = cards.map(c => RANK_V[c.rank]).sort((a,b) => b-a);
+  const suits = cards.map(c => c.suit);
+  const flush = new Set(suits).size === 1;
+  const str   = isStraight(vals);
+  const cnt   = tally(vals);
+  const grps  = Object.values(cnt).sort((a,b) => b-a);
+  const byGrp = ranksByGroup(cnt);
+
+  if (flush && str && vals[0]===14 && vals[4]===10)
+    return {rank:8, name:'Royal Flush',    tb: vals};
+  if (flush && str)
+    return {rank:7, name:'Straight Flush', tb: [str==='w'?5:vals[0]]};
+  if (grps[0]===4)
+    return {rank:6, name:'Four of a Kind', tb: byGrp};
+  if (grps[0]===3 && grps[1]===2)
+    return {rank:5, name:'Full House',     tb: byGrp};
+  if (flush)
+    return {rank:4, name:'Flush',          tb: vals};
+  if (str)
+    return {rank:3, name:'Straight',       tb: [str==='w'?5:vals[0]]};
+  if (grps[0]===3)
+    return {rank:2, name:'Three of a Kind',tb: byGrp};
+  if (grps[0]===2 && grps[1]===2)
+    return {rank:1, name:'Two Pair',       tb: byGrp};
+  if (grps[0]===2)
+    return {rank:1, name:'One Pair',       tb: byGrp};
+  return   {rank:0, name:'High Card',      tb: vals};
+}
+
+function isStraight(sv) {
+  if ([14,5,4,3,2].every((v,i) => sv[i]===v)) return 'w'; // wheel
+  for (let i=0;i<4;i++) if (sv[i]-sv[i+1]!==1) return false;
+  return true;
+}
+
+function tally(vals) {
+  const c={};
+  for (const v of vals) c[v]=(c[v]||0)+1;
+  return c;
+}
+
+function ranksByGroup(cnt) {
+  return Object.entries(cnt)
+    .sort(([va,ca],[vb,cb]) => cb-ca || vb-va)
+    .map(([v])=>+v);
+}
+
+/** >0 means a wins, <0 means b wins */
+function cmpHands(a, b) {
+  if (a.rank !== b.rank) return a.rank - b.rank;
+  for (let i=0; i < Math.max(a.tb.length, b.tb.length); i++) {
+    const d = (a.tb[i]||0) - (b.tb[i]||0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/* ============================================================
+   SECTION 3: GAME STATE
+   ============================================================ */
+
+const S = {
+  deck:       [],
+  pCards:     [],  // player hole cards
+  bCards:     [],  // bot hole cards
+  community:  [],  // 0-5 cards
+  pot:        0,
+  pChips:     1000,
+  bChips:     1000,
+  pBet:       0,   // what player has put in THIS round
+  bBet:       0,   // what bot has put in THIS round
+  curBet:     0,   // current level to call
+  stage:      'idle', // idle|preflop|flop|turn|river|showdown
+  pTurn:      true,
+  active:     false,
+  pActed:     false,
+  bActed:     false,
+};
+
+const ANTE = 20;
+
+/* ============================================================
+   SECTION 4: DEAL & STAGE PROGRESSION
+   ============================================================ */
+
+function newHand() {
+  closeOverlay();
+
+  // Reload broke players
+  if (S.pChips <= 0) S.pChips = 1000;
+  if (S.bChips <= 0) S.bChips = 1000;
+
+  // Reset
+  Object.assign(S, {
+    deck: buildDeck(), pCards:[], bCards:[], community:[],
+    pot:0, pBet:0, bBet:0, curBet:0,
+    stage:'preflop', active:true, pTurn:true,
+    pActed:false, bActed:false,
+  });
+
+  // Post antes
+  S.pChips -= ANTE; S.bChips -= ANTE;
+  S.pBet = ANTE;    S.bBet = ANTE;
+  S.pot  = ANTE*2;  S.curBet = ANTE;
+
+  // Deal 2 to each
+  S.pCards = [S.deck.pop(), S.deck.pop()];
+  S.bCards = [S.deck.pop(), S.deck.pop()];
+
+  renderAll(false);
+  setStage('PRE-FLOP');
+  setStatus('Pre-flop — Check, Call, Raise, or Fold.');
+  setButtons(true);
+  syncCallBtn();
+  activateAvatar('player');
+}
+
+/** Move to next betting street */
+function advanceStage() {
+  S.pBet=0; S.bBet=0; S.curBet=0; S.pActed=false; S.bActed=false;
+
+  if (S.stage==='preflop') {
+    S.community.push(S.deck.pop(), S.deck.pop(), S.deck.pop());
+    S.stage='flop'; setStage('FLOP');
+    renderCommunityAnimated(0, 3);
+    setStatus('Flop — your move.');
+  } else if (S.stage==='flop') {
+    S.community.push(S.deck.pop());
+    S.stage='turn'; setStage('TURN');
+    renderCommunityAnimated(3, 4);
+    setStatus('Turn — your move.');
+  } else if (S.stage==='turn') {
+    S.community.push(S.deck.pop());
+    S.stage='river'; setStage('RIVER');
+    renderCommunityAnimated(4, 5);
+    setStatus('River — final betting round.');
+  } else if (S.stage==='river') {
+    S.stage='showdown';
+    doShowdown();
+    return;
+  }
+
+  S.pTurn = true;
+  setButtons(true);
+  syncCallBtn();
+  activateAvatar('player');
+}
+
+/* ============================================================
+   SECTION 5: PLAYER BETTING
+   ============================================================ */
+
+function playerAction(action) {
+  if (!S.active || !S.pTurn) return;
+
+  const toCall = Math.max(0, S.curBet - S.pBet);
+
+  if (action === 'fold') { endHand('bot','fold'); return; }
+
+  if (action === 'check') {
+    if (toCall > 0) { setStatus('⚠️ You must call or raise — a bet is out!'); return; }
+    setStatus('You checked.');
+    S.pActed = true;
+  }
+
+  if (action === 'call') {
+    const amt = Math.min(toCall, S.pChips);
+    S.pChips -= amt; S.pBet += amt; S.pot += amt;
+    setStatus(`You called ${amt} π.`);
+    S.pActed = true;
+  }
+
+  if (action === 'raise') {
+    const target = Math.max(S.curBet * 2, ANTE * 2);
+    const need   = Math.max(target - S.pBet, 1);
+    const amt    = Math.min(need, S.pChips);
+    S.pChips -= amt; S.pBet += amt;
+    S.curBet  = S.pBet;
+    S.pot    += amt;
+    setStatus(`You raised to ${S.pBet} π.`);
+    S.pActed  = true;
+    S.bActed  = false;
+  }
+
+  setButtons(false);
+  renderChips();
+  activateAvatar('bot');
+  setTimeout(botAct, 950);
+}
+
+/* ============================================================
+   SECTION 6: BOT AI
+   ============================================================ */
+
+function botAct() {
+  if (!S.active) return;
+
+  // Estimate hand strength
+  const all = [...S.bCards, ...S.community];
+  let strength = 0;
+  if (all.length >= 5) {
+    strength = evaluate(all).rank;
+  } else {
+    const vs = S.bCards.map(c => RANK_V[c.rank]);
+    if (Math.max(...vs) >= 13) strength = 4;
+    else if (Math.max(...vs) >= 11) strength = 2;
+    else strength = 1;
+  }
+
+  const toCall = Math.max(0, S.curBet - S.bBet);
+  const r = Math.random();
+  let action = 'check';
+
+  if (toCall > 0) {
+    if      (strength >= 5) action = r < 0.45 ? 'raise' : 'call';
+    else if (strength >= 3) action = r < 0.15 ? 'fold'  : 'call';
+    else                    action = r < 0.45 ? 'fold'  : 'call';
+  } else {
+    if      (strength >= 5) action = r < 0.55 ? 'raise' : 'check';
+    else if (strength >= 2) action = r < 0.22 ? 'raise' : 'check';
+    else                    action = 'check';
+  }
+
+  if (action === 'fold')  { endHand('player','fold'); return; }
+
+  if (action === 'call') {
+    const amt = Math.min(toCall, S.bChips);
+    S.bChips -= amt; S.bBet += amt; S.pot += amt;
+    setStatus(`Bot calls ${amt} π.`);
+  }
+
+  if (action === 'raise') {
+    const target = Math.max(S.curBet * 2, ANTE * 2);
+    const need   = Math.max(target - S.bBet, 1);
+    const amt    = Math.min(need, S.bChips);
+    S.bChips -= amt; S.bBet += amt;
+    S.curBet  = S.bBet;
+    S.pot    += amt;
+    setStatus(`Bot raises to ${S.bBet} π.`);
+    S.bActed  = true;
+    S.pActed  = false;
+  } else {
+    S.bActed = true;
+  }
+
+  renderChips();
+
+  // Check if round is over
+  const equal   = S.pBet === S.bBet;
+  const allDone = S.pActed && S.bActed;
+
+  if (equal && allDone) {
+    setTimeout(advanceStage, 650);
+  } else {
+    S.pTurn = true;
+    setButtons(true);
+    syncCallBtn();
+    activateAvatar('player');
+  }
+}
+
+/* ============================================================
+   SECTION 7: SHOWDOWN
+   ============================================================ */
+
+function doShowdown() {
+  setButtons(false);
+  // Flip bot cards with animation then reveal
+  setTimeout(() => {
+    renderBotHand(false); // face up
+    const pe = evaluate([...S.pCards, ...S.community]);
+    const be = evaluate([...S.bCards, ...S.community]);
+    const c  = cmpHands(pe, be);
+    let winner;
+    if      (c>0) winner='player';
+    else if (c<0) winner='bot';
+    else          winner='tie';
+    endHand(winner, 'showdown', pe, be);
+  }, 550);
+}
+
+function endHand(winner, reason, pe, be) {
+  S.active = false;
+  setButtons(false);
+  activateAvatar(null);
+
+  let trophy='🏆', title, hand='', desc, piReward=false;
+
+  if (winner==='player') {
+    S.pChips += S.pot;
+    trophy='🏆'; title='You Win!'; piReward=true;
+    hand  = pe ? pe.name : '';
+    desc  = reason==='fold'
+      ? `Bot folded. You win the pot of ${S.pot} π!`
+      : `You won ${S.pot} π with ${pe.name}.`;
+  } else if (winner==='bot') {
+    S.bChips += S.pot;
+    trophy='🤖'; title='Bot Wins';
+    hand  = be ? be.name : '';
+    desc  = reason==='fold'
+      ? `You folded. Bot wins ${S.pot} π.`
+      : `Bot won with ${be.name}. Better luck next hand!`;
+  } else {
+    const h = S.pot >> 1;
+    S.pChips += h; S.bChips += (S.pot - h);
+    trophy='🤝'; title="It's a Tie!";
+    hand  = pe ? pe.name : '';
+    desc  = `Split pot — each gets ${h} π back.`;
+  }
+
+  // Reveal bot cards
+  renderBotHand(false);
+  updateHeaderChips();
+  setTimeout(() => showModal(trophy, title, hand, desc, piReward), 600);
+}
+
+/* ============================================================
+   SECTION 8: UI RENDERING
+   ============================================================ */
+
+/** Full re-render */
+function renderAll(revealBot=false) {
+  renderPlayerHand();
+  renderBotHand(!revealBot);
+  renderCommunity();
+  renderChips();
+}
+
+/** Render player's 2 hole cards */
+function renderPlayerHand() {
+  const el = document.getElementById('player-hand');
+  el.innerHTML = '';
+  S.pCards.forEach((c, i) => {
+    const div = makeCard(c, false, i);
+    el.appendChild(div);
+  });
+}
+
+/** Render bot's 2 cards (face up or down) */
+function renderBotHand(faceDown=true) {
+  const el = document.getElementById('bot-hand');
+  el.innerHTML = '';
+  for (let i=0; i<2; i++) {
+    if (faceDown || i >= S.bCards.length) {
+      const div = makeCardBack(i);
+      el.appendChild(div);
+    } else {
+      const div = makeCard(S.bCards[i], false, i);
+      div.classList.add('flip-anim');
+      el.appendChild(div);
+    }
+  }
+}
+
+/** Render all community cards at once (placeholders for missing) */
+function renderCommunity() {
+  const el = document.getElementById('community-cards');
+  el.innerHTML = '';
+  for (let i=0; i<5; i++) {
+    if (i < S.community.length) {
+      el.appendChild(makeCard(S.community[i], false, i));
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'card-placeholder';
+      el.appendChild(ph);
+    }
+  }
+}
+
+/** Animate community cards appearing one by one (from startIdx to endIdx exclusive) */
+function renderCommunityAnimated(startIdx, endIdx) {
+  const el = document.getElementById('community-cards');
+  // rebuild all (placeholders stay for unrevealed)
+  el.innerHTML = '';
+  for (let i=0; i<5; i++) {
+    if (i < S.community.length) {
+      const div = makeCard(S.community[i], false, i);
+      if (i >= startIdx && i < endIdx) {
+        div.style.setProperty('--deal-rot', `${(Math.random()-0.5)*12}deg`);
+        div.style.animationDelay = `${(i - startIdx)*0.12}s`;
+        div.classList.add('deal-anim');
+      }
+      el.appendChild(div);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'card-placeholder';
+      el.appendChild(ph);
+    }
+  }
+}
+
+/** Update pot, bet floats, header chips */
+function renderChips() {
+  // Pot
+  const pb = document.getElementById('pot-bubble');
+  pb.textContent = `POT: ${S.pot} π`;
+  pb.classList.toggle('glow', S.pot > 0);
+
+  // Floating bet chips
+  const pf = document.getElementById('player-bet-chip');
+  const bf = document.getElementById('bot-bet-chip');
+  showBetFloat('player-bet-float', S.pBet);
+  showBetFloat('bot-bet-float',    S.bBet);
+
+  updateHeaderChips();
+}
+
+function showBetFloat(id, amount) {
+  const el = document.getElementById(id);
+  if (amount > 0) {
+    el.innerHTML = `${amount}<br>π`;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+function updateHeaderChips() {
+  document.getElementById('hdr-player').textContent = S.pChips + ' π';
+  document.getElementById('hdr-bot').textContent    = S.bChips + ' π';
+}
+
+/** Helper: create a card div */
+function makeCard(c, faceDown=false, idx=0) {
+  const wrap = document.createElement('div');
+  wrap.className = 'card ' + (isRed(c) ? 'red' : 'black');
+  wrap.style.setProperty('--deal-rot', `${(Math.random()-0.5)*14}deg`);
+  wrap.style.setProperty('--deal-tx', `${(Math.random()-0.5)*40}px`);
+  wrap.style.setProperty('--deal-ty', `${(Math.random()-0.5)*30}px`);
+  wrap.style.animationDelay = `${idx * 0.08}s`;
+  wrap.classList.add('deal-anim');
+
+  const front = document.createElement('div');
+  front.className = 'card-inner card-front';
+
+  // Top-left corner
+  const topCorner = document.createElement('div');
+  topCorner.className = 'card-corner-top';
+  topCorner.innerHTML = `<span class="card-rank">${c.rank}</span><span class="card-suit-small">${c.suit}</span>`;
+
+  // Center suit
+  const center = document.createElement('div');
+  center.className = 'card-suit-center';
+  center.textContent = c.suit;
+
+  // Bottom-right corner (mirror)
+  const botCorner = document.createElement('div');
+  botCorner.className = 'card-corner-bot';
+  botCorner.innerHTML = `<span class="card-rank">${c.rank}</span><span class="card-suit-small">${c.suit}</span>`;
+
+  front.appendChild(topCorner);
+  front.appendChild(center);
+  front.appendChild(botCorner);
+  wrap.appendChild(front);
+
+  return wrap;
+}
+
+/** Helper: create a face-down card (back) */
+function makeCardBack(idx=0) {
+  const wrap = document.createElement('div');
+  wrap.className = 'card';
+  wrap.style.animationDelay = `${idx * 0.08}s`;
+  wrap.classList.add('deal-anim');
+
+  const back = document.createElement('div');
+  back.className = 'card-inner card-back';
+  back.textContent = 'π';
+  wrap.appendChild(back);
+  return wrap;
+}
+
+/* ============================================================
+   SECTION 9: UI HELPERS
+   ============================================================ */
+
+function setStage(label) {
+  document.getElementById('stage-badge').textContent = label;
+}
+
+function setStatus(html) {
+  document.getElementById('status-bar').innerHTML = html;
+}
+
+function setButtons(on) {
+  ['btn-check','btn-call','btn-raise','btn-fold'].forEach(id => {
+    document.getElementById(id).disabled = !on;
+  });
+}
+
+function syncCallBtn() {
+  const toCall = Math.max(0, S.curBet - S.pBet);
+  const callBtn  = document.getElementById('btn-call');
+  const checkBtn = document.getElementById('btn-check');
+  callBtn.textContent   = toCall > 0 ? `Call ${toCall}` : 'Call';
+  callBtn.disabled      = (toCall === 0 || !S.active);
+  checkBtn.disabled     = (toCall > 0  || !S.active);
+}
+
+function activateAvatar(who) {
+  document.getElementById('player-avatar').classList.toggle('active', who==='player');
+  document.getElementById('bot-avatar').classList.toggle('active', who==='bot');
+}
+
+function showModal(trophy, title, hand, desc, piReward) {
+  document.getElementById('w-trophy').textContent    = trophy;
+  document.getElementById('w-title').textContent     = title;
+  document.getElementById('w-hand').textContent      = hand;
+  document.getElementById('w-desc').textContent      = desc;
+  document.getElementById('w-pi-reward').classList.toggle('show', piReward);
+  document.getElementById('winner-overlay').classList.add('show');
+  updateHeaderChips();
+}
+
+function closeOverlay() {
+  document.getElementById('winner-overlay').classList.remove('show');
+}
+
+/* ============================================================
+   SECTION 10: INIT
+   ============================================================ */
+
+// Draw placeholder hands on load
+(function init() {
+  ['player-hand','bot-hand'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    for (let i=0;i<2;i++) {
+      const ph = document.createElement('div');
+      ph.className = 'card-placeholder';
+      el.appendChild(ph);
+    }
+  });
+  renderCommunity();
+  updateHeaderChips();
+})();
+</script>
+</body>
+</html>
+```
